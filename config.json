@@ -1,0 +1,42 @@
+{
+  "hardware": {
+    "type": "generic",
+    "serial_port": "/dev/ttyUSB0",
+    "baudrate": 115200,
+    "timeout": 0.5
+  },
+  "gestures": {
+    "default_speed": 50,
+    "hold_time": 1.0,
+    "interpolation_steps": 10
+  },
+  "calibration": {
+    "thumb_base": 0,
+    "thumb_mid": 0,
+    "thumb_tip": 0,
+    "index_base": 0,
+    "index_mid": 0,
+    "index_tip": 0,
+    "middle_base": 0,
+    "middle_mid": 0,
+    "middle_tip": 0,
+    "ring_base": 0,
+    "ring_mid": 0,
+    "ring_tip": 0,
+    "pinky_base": 0,
+    "pinky_mid": 0,
+    "pinky_tip": 0,
+    "wrist_roll": 0,
+    "wrist_pitch": 0
+  },
+  "safety": {
+    "max_position": 180,
+    "min_position": 0,
+    "emergency_stop_enabled": true,
+    "position_limits": {
+      "thumb": [-30, 45],
+      "fingers": [0, 90],
+      "wrist": [-45, 45]
+    }
+  }
+}
