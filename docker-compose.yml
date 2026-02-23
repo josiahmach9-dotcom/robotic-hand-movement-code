@@ -1,0 +1,15 @@
+version: "3.8"
+
+services:
+  robotic-hand:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./config.json:/app/config.json
+    # For hardware access on Linux, add:
+    # devices:
+    #   - /dev/ttyUSB0:/dev/ttyUSB0
+    # group_add:
+    #   - dialout
+    restart: unless-stopped

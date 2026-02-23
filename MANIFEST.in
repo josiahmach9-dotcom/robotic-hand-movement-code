@@ -1,0 +1,7 @@
+include README.md
+include config.json
+include requirements.txt
+recursive-include robotic_hand_controller *.py
+recursive-include web_ui *.py *.html *.css *.js
+recursive-include examples *.py
+recursive-include tests *.py *.ini
