@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robotic Hand Controller</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --border: #30363d;
+            --text: #e6edf3;
+            --accent: #58a6ff;
+            --success: #3fb950;
+            --danger: #f85149;
+            --warning: #d29922;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        h1 {
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--danger);
+            animation: pulse 2s infinite;
+        }
+        .status-dot.connected { background: var(--success); }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .gesture-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 0.5rem;
+        }
+        .gesture-btn {
+            padding: 0.75rem 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .gesture-btn:hover {
+            border-color: var(--accent);
+            background: rgba(88, 166, 255, 0.1);
+        }
+        .gesture-btn:active { transform: scale(0.98); }
+        .emergency-btn {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: white;
+            font-weight: bold;
+            padding: 1rem 2rem;
+            grid-column: 1 / -1;
+        }
+        .emergency-btn:hover { background: #da3633; }
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .slider-row label { min-width: 100px; }
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            -webkit-appearance: none;
+            background: var(--border);
+            border-radius: 3px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .log {
+            background: #0d1117;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1rem;
+            font-size: 0.8rem;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+        }
+        .log-entry { margin-bottom: 0.25rem; }
+        .log-entry.success { color: var(--success); }
+        .log-entry.error { color: var(--danger); }
+        .log-entry.info { color: var(--accent); }
+        button.primary {
+            background: var(--accent);
+            border: none;
+            color: var(--bg);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        button.primary:hover { opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Robotic Hand Controller</h1>
+
+        <div class="card">
+            <div class="status-bar">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Disconnected</span>
+                <button class="primary" id="connectBtn" style="margin-left: auto;">Connect</button>
+                <button id="disconnectBtn" style="display:none;">Disconnect</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 0.75rem;">Gestures</h3>
+            <div class="slider-row">
+                <label>Speed:</label>
+                <input type="range" id="speedSlider" min="10" max="100" value="50">
+                <span id="speedValue">50%</span>
+            </div>
+            <div class="slider-row">
+                <label>Hold time:</label>
+                <input type="range" id="holdSlider" min="0" max="3" step="0.1" value="1">
+                <span id="holdValue">1.0s</span>
+            </div>
+            <div class="gesture-grid">
+                <button class="gesture-btn" data-gesture="open_hand">Open Hand</button>
+                <button class="gesture-btn" data-gesture="closed_fist">Closed Fist</button>
+                <button class="gesture-btn" data-gesture="thumbs_up">Thumbs Up</button>
+                <button class="gesture-btn" data-gesture="peace_sign">Peace Sign</button>
+                <button class="gesture-btn" data-gesture="ok_sign">OK Sign</button>
+                <button class="gesture-btn" data-gesture="point">Point</button>
+                <button class="gesture-btn" data-gesture="rock_n_roll">Rock & Roll</button>
+                <button class="gesture-btn" data-gesture="wave">Wave</button>
+                <button class="gesture-btn" data-gesture="pinch">Pinch</button>
+                <button class="emergency-btn" id="emergencyBtn">EMERGENCY STOP</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 0.75rem;">Execution Log</h3>
+            <div class="log" id="log"></div>
+        </div>
+    </div>
+
+    <script>
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const connectBtn = document.getElementById('connectBtn');
+        const disconnectBtn = document.getElementById('disconnectBtn');
+        const emergencyBtn = document.getElementById('emergencyBtn');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedValue = document.getElementById('speedValue');
+        const holdSlider = document.getElementById('holdSlider');
+        const holdValue = document.getElementById('holdValue');
+        const logEl = document.getElementById('log');
+
+        function log(msg, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = new Date().toLocaleTimeString() + ' - ' + msg;
+            logEl.appendChild(entry);
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        async function fetchStatus() {
+            try {
+                const r = await fetch('/api/status');
+                const data = await r.json();
+                const connected = data.connected || false;
+                statusDot.className = 'status-dot' + (connected ? ' connected' : '');
+                statusText.textContent = connected ? 'Connected' : 'Disconnected';
+                connectBtn.style.display = connected ? 'none' : 'inline-block';
+                disconnectBtn.style.display = connected ? 'inline-block' : 'none';
+                return data;
+            } catch (e) {
+                statusDot.className = 'status-dot';
+                statusText.textContent = 'Error';
+                log('Status fetch failed: ' + e.message, 'error');
+                return {};
+            }
+        }
+
+        connectBtn.onclick = async () => {
+            try {
+                const r = await fetch('/api/connect', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                const data = await r.json();
+                if (data.success) {
+                    log('Connected successfully', 'success');
+                    fetchStatus();
+                } else {
+                    log('Connection failed: ' + (data.error || 'Unknown'), 'error');
+                }
+            } catch (e) {
+                log('Connect failed: ' + e.message, 'error');
+            }
+        };
+
+        disconnectBtn.onclick = async () => {
+            try {
+                await fetch('/api/disconnect', { method: 'POST' });
+                log('Disconnected', 'info');
+                fetchStatus();
+            } catch (e) {
+                log('Disconnect failed: ' + e.message, 'error');
+            }
+        };
+
+        emergencyBtn.onclick = async () => {
+            try {
+                await fetch('/api/emergency_stop', { method: 'POST' });
+                log('EMERGENCY STOP', 'error');
+            } catch (e) {
+                log('Emergency stop failed: ' + e.message, 'error');
+            }
+        };
+
+        document.querySelectorAll('.gesture-btn:not(.emergency-btn)').forEach(btn => {
+            btn.onclick = async () => {
+                const gesture = btn.dataset.gesture;
+                const speed = speedSlider.value / 100;
+                const holdTime = parseFloat(holdSlider.value);
+                log('Executing: ' + gesture, 'info');
+                try {
+                    const r = await fetch('/api/gesture', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ gesture, speed, hold_time: holdTime })
+                    });
+                    const data = await r.json();
+                    if (data.success) {
+                        log(gesture + ' completed', 'success');
+                    } else {
+                        log(gesture + ' failed: ' + (data.error || ''), 'error');
+                    }
+                } catch (e) {
+                    log(gesture + ' failed: ' + e.message, 'error');
+                }
+            };
+        });
+
+        speedSlider.oninput = () => { speedValue.textContent = speedSlider.value + '%'; };
+        holdSlider.oninput = () => { holdValue.textContent = holdSlider.value + 's'; };
+
+        fetchStatus();
+        setInterval(fetchStatus, 2000);
+    </script>
+</body>
+</html>

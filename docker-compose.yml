@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  robotic-hand:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./config.json:/app/config.json
+      # Mount device for serial access (Linux)
+      - /dev:/dev
+    privileged: true  # Required for serial device access in container
+    environment:
+      - ROBOTIC_HAND_CONFIG=/app/config.json
+    restart: unless-stopped
