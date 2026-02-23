@@ -1,0 +1,38 @@
+{
+  "hardware": {
+    "type": "generic",
+    "serial_port": "/dev/ttyUSB0",
+    "baudrate": 115200,
+    "fallback_ports": ["/dev/ttyACM0", "COM3", "COM4"]
+  },
+  "gestures": {
+    "default_speed": 50,
+    "hold_time": 1.0,
+    "interpolation_steps": 10
+  },
+  "calibration": {
+    "thumb_base_offset": 0,
+    "thumb_mid_offset": 0,
+    "thumb_tip_offset": 0,
+    "index_base_offset": 0,
+    "index_mid_offset": 0,
+    "index_tip_offset": 0,
+    "middle_base_offset": 0,
+    "middle_mid_offset": 0,
+    "middle_tip_offset": 0,
+    "ring_base_offset": 0,
+    "ring_mid_offset": 0,
+    "ring_tip_offset": 0,
+    "pinky_base_offset": 0,
+    "pinky_mid_offset": 0,
+    "pinky_tip_offset": 0,
+    "wrist_rotate_offset": 0,
+    "wrist_flex_offset": 0
+  },
+  "safety": {
+    "max_position": 90,
+    "min_position": -30,
+    "emergency_stop_on_error": true,
+    "connection_timeout_sec": 5
+  }
+}
