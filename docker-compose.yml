@@ -1,0 +1,15 @@
+version: "3.8"
+
+services:
+  robotic-hand:
+    build: .
+    image: robotic-hand-controller
+    devices:
+      - /dev/ttyUSB0:/dev/ttyUSB0  # Adjust for your serial device
+    volumes:
+      - .:/app
+    command: python examples/basic_usage.py
+    # For web UI instead:
+    # command: python web_ui/app.py
+    # ports:
+    #   - "5000:5000"
